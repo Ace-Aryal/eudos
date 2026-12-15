@@ -2,7 +2,7 @@
 
 Read this when adding a screen, component, hook, service, or API call.
 
-Stack: Expo SDK 58, Expo Router (file-based, in `src/app/`), NativeWind 4, TanStack Query 5, axios, Zod 4, react-hook-form.
+Stack: Expo SDK 58, Expo Router (file-based, in `src/app/`), NativeWind 4 + React Native Reusables (shadcn-style components), react-native-gesture-handler + Reanimated, lucide icons, TanStack Query 5, axios, Zod 4, react-hook-form.
 
 ## The layers
 
@@ -34,16 +34,17 @@ apps/mobile/src/
     (tabs)/index.tsx
     habits/new.tsx          modal
   components/
-    ui/                     primitives: Button, TextField (no data fetching)
-    common/                 Screen, Loading / ErrorState / EmptyState
-    providers/              AppProviders (SafeArea, QueryClient); app-wide contexts
+    ui/                     React Native Reusables primitives (CLI-generated, kebab-case): button, text, input, card…
+    common/                 Screen, FormField, States (Loading / ListSkeleton / ErrorState / EmptyState)
+    providers/              AppProviders (GestureHandlerRoot, SafeArea, QueryClient, nav ThemeProvider); app-wide contexts
     <feature>/              feature components, e.g. habits/HabitList.tsx
   hooks/<domain>/           React Query hooks
   services/<domain>/        <domain>.service.ts, .types.ts, .validation.ts, index.ts
-  lib/                      api-client, query-client, cn, small pure helpers
+  hooks/theme/use-theme.ts  current scheme + raw theme colors
+  lib/                      api-client, query-client, utils (cn), theme (THEME, NAV_THEME)
   config/settings.ts        the only reader of process.env
   constants/api.constants.ts  endpoint paths
-  global.css                Tailwind entry
+  global.css                Tailwind entry + theme tokens (CSS variables, light/dark)
 ```
 
 Keep non-route files out of `src/app/`; Expo Router turns every file there into a screen.
@@ -99,8 +100,9 @@ export const habitKeys = {
 
 ## Components
 
-- Named exports, PascalCase file names (`HabitCard.tsx`).
-- Loading, error and empty states with early returns, using `Loading`, `ErrorState`, `EmptyState` from `components/common/States.tsx`. Show errors with `getApiError(error).message`.
-- Forms: react-hook-form + `zodResolver(schema)` + `Controller` around `TextField`. See `CreateHabitForm.tsx`.
+- Named exports, PascalCase file names (`HabitCard.tsx`). Exception: `components/ui/` keeps RNR's kebab-case.
+- Build from `components/ui/` (RNR) first. Use `Text` from `@/components/ui/text`, never React Native's.
+- Loading, error and empty states with early returns, using `ListSkeleton`/`Loading`, `ErrorState`, `EmptyState` from `components/common/States.tsx`. Show errors with `getApiError(error).message`.
+- Forms: react-hook-form + `zodResolver(schema)` + `Controller` around `FormField` + `Input`/`Textarea`. See `CreateHabitForm.tsx`.
 - Wrap screens in `Screen` (safe area + background). Lists use `FlatList`, never `ScrollView` + `map`.
-- Styling rules: [styling.md](styling.md).
+- Styling, theming, RNR components and gestures: [styling.md](styling.md).

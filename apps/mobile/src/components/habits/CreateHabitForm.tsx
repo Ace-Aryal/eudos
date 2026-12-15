@@ -1,9 +1,12 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { router } from "expo-router";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Button } from "@/components/ui/Button";
-import { TextField } from "@/components/ui/TextField";
+import { FormField } from "@/components/common/FormField";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Text } from "@/components/ui/text";
+import { Textarea } from "@/components/ui/textarea";
 import { useCreateHabit } from "@/hooks/habit/use-habit";
 import { getApiError } from "@/lib/api-client";
 import { createHabitSchema, type CreateHabitInput } from "@/services/habit";
@@ -25,34 +28,42 @@ export function CreateHabitForm() {
         control={control}
         name="name"
         render={({ field }) => (
-          <TextField
-            label="Name"
-            placeholder="Drink water"
-            value={field.value}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            error={formState.errors.name?.message}
-          />
+          <FormField label="Name" nativeID="habit-name" error={formState.errors.name?.message}>
+            <Input
+              aria-labelledby="habit-name"
+              placeholder="Drink water"
+              value={field.value}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+            />
+          </FormField>
         )}
       />
       <Controller
         control={control}
         name="description"
         render={({ field }) => (
-          <TextField
+          <FormField
             label="Description"
-            placeholder="Optional"
-            value={field.value ?? ""}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
+            nativeID="habit-description"
             error={formState.errors.description?.message}
-          />
+          >
+            <Textarea
+              aria-labelledby="habit-description"
+              placeholder="Optional"
+              value={field.value ?? ""}
+              onChangeText={field.onChange}
+              onBlur={field.onBlur}
+            />
+          </FormField>
         )}
       />
       {createHabit.error ? (
-        <Text className="text-danger">{getApiError(createHabit.error).message}</Text>
+        <Text className="text-destructive">{getApiError(createHabit.error).message}</Text>
       ) : null}
-      <Button title="Create habit" loading={createHabit.isPending} onPress={() => onSubmit()} />
+      <Button disabled={createHabit.isPending} onPress={() => onSubmit()}>
+        <Text>{createHabit.isPending ? "Creating…" : "Create habit"}</Text>
+      </Button>
     </View>
   );
 }

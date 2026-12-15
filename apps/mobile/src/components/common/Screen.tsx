@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 
 export function Screen({ children, className }: { children: ReactNode; className?: string }) {
   return (

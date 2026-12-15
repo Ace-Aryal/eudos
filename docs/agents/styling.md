@@ -1,32 +1,86 @@
-# Styling (NativeWind)
+# Styling and design system
 
 Read this when building or restyling UI.
 
-NativeWind 4 lets you use Tailwind classes on React Native components through `className`. It runs on **Tailwind CSS 3** (`tailwind.config.js`), not Tailwind 4. Don't upgrade Tailwind or switch to NativeWind 5 without a deliberate migration.
+Stack: **NativeWind 4** (Tailwind classes via `className`, on **Tailwind CSS 3**) + **React Native Reusables (RNR)**, the shadcn/ui port for React Native. Components are copied into the repo, so we own them. Icons: `lucide-react-native`.
+
+Don't upgrade to Tailwind 4 / NativeWind 5 or switch to Uniwind without a deliberate migration.
 
 ## How it's wired
 
 | File | Role |
 |---|---|
-| `tailwind.config.js` | `content` globs, `nativewind/preset`, design tokens |
-| `src/global.css` | `@tailwind` directives; imported once in `src/app/_layout.tsx` |
-| `babel.config.js` | `jsxImportSource: "nativewind"` + `nativewind/babel` |
-| `metro.config.js` | `withNativeWind(config, { input: "./src/global.css" })` |
-| `nativewind-env.d.ts` | Types for `className` on RN components |
+| `src/global.css` | **Theme tokens**: CSS variables for light (`:root`) and dark (`.dark:root`) |
+| `src/lib/theme.ts` | Same tokens as raw colors (`THEME`) + React Navigation theme (`NAV_THEME`). Keep in sync with `global.css` |
+| `tailwind.config.js` | Maps tokens to classes (`bg-primary`, `text-muted-foreground`, `rounded-lg`), `tailwindcss-animate` |
+| `components.json` | RNR/shadcn CLI config (paths and aliases) |
+| `src/lib/utils.ts` | `cn()` = `clsx` + `tailwind-merge` |
+| `babel.config.js`, `metro.config.js`, `nativewind-env.d.ts` | NativeWind plumbing |
+| `src/app/_layout.tsx` | `<PortalHost />` last, so dialogs and overlays render above everything |
 
-After changing `tailwind.config.js`, babel or metro config, restart with a clean cache: `pnpm start -c` (in `apps/mobile`).
+After changing `tailwind.config.js`, `global.css`, babel or metro config, restart with a clean cache: `pnpm start -c`.
+
+## Theming
+
+- Tokens follow shadcn names: `background`/`foreground`, `card`, `popover`, `primary`, `secondary`, `muted`, `accent`, `destructive`, `border`, `input`, `ring`, each with a `-foreground` pair where it has text on it. Radius: `--radius` (`rounded-lg`/`md`/`sm`).
+- Values are bare HSL channels (`0 0% 9%`), used as `hsl(var(--x))`, so opacity modifiers work (`bg-primary/90`).
+- **To retheme, edit `global.css` and mirror the values in `lib/theme.ts`.** Don't touch components. The current palette is the placeholder RNR neutral.
+- To add a token: add the variable in both `:root` and `.dark:root`, map it in `tailwind.config.js`, add it to `THEME`.
+- Dark mode: `darkMode: "class"`; follows the system by default. `useTheme()` (`src/hooks/theme/use-theme.ts`) returns `{ scheme, colors, setColorScheme, toggleColorScheme }`.
 
 ## Rules
 
-- Use **design tokens** from `tailwind.config.js` (`bg-primary`, `text-foreground`, `text-muted`, `border-border`, `bg-surface`, `text-danger`). Add a token there instead of writing a hex value in a component.
-- Merge classes with `cn()` from `@/lib/cn`. Components that accept styling take a `className` prop and put it last.
-- Variants are a lookup map (see `VARIANTS` in `components/ui/Button.tsx`), not nested ternaries.
-- Class names must be complete strings (`"bg-primary"`), never built (`` `bg-${color}` ``); Tailwind can't see built names.
-- Interaction states: `active:` for pressed. RN has no `hover:` on native.
-- `style={}` is only for values that are truly dynamic at runtime (animated values, computed sizes).
-- Some third-party props need a raw color, not a class (`placeholderTextColor`, `tabBarActiveTintColor`). Use the token's hex value there.
-- Prettier sorts class names (`prettier-plugin-tailwindcss`); run `pnpm format` in `apps/mobile`.
+- Use token classes only (`bg-card`, `text-muted-foreground`, `border-border`). No hex or `hsl()` literals in components.
+- Props that can't take a class (`tabBarActiveTintColor`, `placeholderTextColor`, `ActivityIndicator color`) get a value from `useTheme().colors`, never a hardcoded color.
+- Use `dark:` variants only for real exceptions; tokens already switch.
+- Merge classes with `cn()`. Components that accept styling take `className` and apply it last.
+- Variants use `cva` (see `components/ui/button.tsx`), not nested ternaries.
+- Class names must be complete literal strings; Tailwind can't see `` `bg-${color}` ``.
+- Pressed state: `active:`. `hover:`/`focus-visible:` only matter on web.
+- `style={}` only for truly dynamic values (animated values, measured sizes).
 
-## Primitives
+## Components
 
-`components/ui/` holds reusable, data-free building blocks (`Button`, `TextField`). Check there before writing a new one; add to it when a pattern repeats a third time.
+| Where | What |
+|---|---|
+| `src/components/ui/` | RNR primitives, kebab-case files (`button.tsx`, `card.tsx`). Generated by the CLI |
+| `src/components/common/` | App-level building blocks composed from ui: `Screen`, `FormField`, `States` (Loading / ListSkeleton / ErrorState / EmptyState) |
+| `src/components/<feature>/` | Feature components (`habits/HabitCard.tsx`) |
+
+Installed RNR components: text, button, input, textarea, label, card, separator, icon, badge, checkbox, switch, skeleton, avatar, progress, tabs, toggle, dialog, alert-dialog.
+
+Add more (run in `apps/mobile`):
+
+```bash
+npx @react-native-reusables/cli@latest add <name> [<name>...]   # e.g. select popover dropdown-menu
+npx @react-native-reusables/cli@latest doctor                    # verify setup
+```
+
+Usage notes:
+
+- **Text:** always use `Text` from `@/components/ui/text`, not React Native's. Variants: `h1`–`h4`, `p`, `lead`, `large`, `small`, `muted`, `code`. Inside a `Button`, `Text` picks up the button's text color automatically.
+- **Button:** content is children. Variants: `default`, `secondary`, `outline`, `ghost`, `destructive`, `link`; sizes: `default`, `sm`, `lg`, `icon`.
+
+  ```tsx
+  <Button variant="outline" size="sm" onPress={save}>
+    <Icon as={Check} />
+    <Text>Save</Text>
+  </Button>
+  ```
+
+- **Icons:** `<Icon as={LucideIcon} className="text-muted-foreground" size={16} />`. Browse at lucide.dev.
+- **Links as buttons:** `<Link href="/x" asChild><Button>…</Button></Link>`.
+- **Forms:** `FormField` + `Input`/`Textarea`, with `nativeID` on the label and `aria-labelledby` on the input (see `CreateHabitForm.tsx`).
+- Editing a ui component is fine (we own it); `add --overwrite` will then replace your edits, so diff before overwriting.
+- Prettier ignores `src/components/ui/` (`.prettierignore`) so CLI updates diff cleanly.
+
+## Gestures and animation
+
+- `react-native-gesture-handler` and `react-native-reanimated` are installed. `GestureHandlerRootView` wraps the whole app in `AppProviders`.
+- Use gesture-handler's `Gesture` API with `GestureDetector`, plus Reanimated shared values, for swipe, pan, drag and long press. Use `Pressable` for simple taps.
+- Animations run on the UI thread with Reanimated (`useSharedValue`, `useAnimatedStyle`, `withSpring`/`withTiming`). Don't use the `Animated` API from react-native for new code.
+- Gesture handler and Reanimated are bundled in Expo Go, so no development build is needed for them.
+
+## Design workflow
+
+Screens are designed first (one design per page, planned up front), then built from these primitives. When a design needs something new, prefer an RNR component or a new token over one-off styling.
