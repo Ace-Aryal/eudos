@@ -1,7 +1,7 @@
 [project]
-name = "lifeos-api"
+name = "eudos-api"
 version = "0.1.0"
-description = "LifeOS backend (FastAPI + SQLModel + Alembic + Postgres)"
+description = "Eud.OS backend (FastAPI + SQLModel + Alembic + Postgres)"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.168",

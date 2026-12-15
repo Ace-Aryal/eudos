@@ -94,7 +94,7 @@ In `apps/mobile`:
 ## Project layout
 
 ```
-lifeos/
+eudos/
   AGENTS.md                 conventions index for AI agents (CLAUDE.md points here)
   docs/
     getting-started.md      this file

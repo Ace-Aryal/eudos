@@ -1,6 +1,6 @@
 # Agent guidelines
 
-**LifeOS**: a personal "life operating system" mobile app. It is organised around life *systems* (goals, time, health, relationships, finance, with more possible later), and habits are the first feature. One git repo holding two **independent** apps. It is not a monorepo: no workspace, no root `package.json`, no shared packages. Each app has its own dependencies, lockfile and commands; run them from inside the app's folder.
+**Eud.OS** (from *eudaimonia*, Greek for "a flourishing life"): a personal operating system for your life. It is organised around life *systems* (goals, time, health, relationships, finance, with more possible later), and habits are the first feature. One git repo holding two **independent** apps. It is not a monorepo: no workspace, no root `package.json`, no shared packages. Each app has its own dependencies, lockfile and commands; run them from inside the app's folder.
 
 | App | Path | Stack |
 |---|---|---|

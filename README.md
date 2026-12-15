@@ -1,6 +1,6 @@
-# LifeOS
+# Eud.OS
 
-A personal life operating system: one app for the systems that run your life (goals, time, health, relationships, finance and more), starting with habits.
+Eud.OS (from *eudaimonia*, "a flourishing life") is a personal operating system for your life: one app for the systems that run your life (goals, time, health, relationships, finance and more), starting with habits.
 
 | App | Path | Stack |
 |---|---|---|

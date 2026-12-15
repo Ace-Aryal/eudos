@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "LifeOS",
-    "slug": "lifeos",
+    "name": "Eud.OS",
+    "slug": "eudos",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -27,7 +27,7 @@
       "expo-status-bar",
       "expo-secure-store"
     ],
-    "scheme": "lifeos",
+    "scheme": "eudos",
     "experiments": {
       "typedRoutes": true
     }
