@@ -1,9 +1,10 @@
-"""Imports every module's models so `Base.metadata` is complete for Alembic.
+"""Imports every module's table models so `SQLModel.metadata` is complete for Alembic.
 
 Add one line here whenever a module gets a `models.py`.
 """
 
-from app.infrastructure.database import Base
+from sqlmodel import SQLModel
+
 from app.modules.habit.models import Habit
 
-__all__ = ["Base", "Habit"]
+__all__ = ["Habit", "SQLModel"]

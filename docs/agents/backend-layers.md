@@ -2,7 +2,7 @@
 
 Read this when adding or changing an endpoint, module, schema, repository, dependency, or error.
 
-Stack: FastAPI, Pydantic 2, SQLAlchemy 2 async (psycopg 3), Alembic, Postgres (Neon).
+Stack: FastAPI, Pydantic 2, SQLModel (SQLAlchemy 2 async underneath, psycopg 3), Alembic, Postgres (Neon).
 
 ## Request flow
 
@@ -19,7 +19,7 @@ FastAPI has no Express-style middleware chain for per-route concerns. Cross-cutt
 | Service | `modules/<m>/service.py` | `XService` class: business rules, orchestration, raising `HttpError`, mapping rows to output schemas | Know about `Request`/`Response` or build queries |
 | Repository | `modules/<m>/repository.py` | `XRepository` class: every query | Raise `HttpError` or know about HTTP |
 | Schemas | `modules/<m>/schemas.py` | Pydantic input/output models extending `CamelModel` | Hold logic |
-| Models | `modules/<m>/models.py` | SQLAlchemy tables | Import from services or routes |
+| Models | `modules/<m>/models.py` | SQLModel tables (`table=True`) | Import from services or routes |
 
 **Reference module: `app/modules/habit/`.** Copy its layout for a new module.
 
@@ -35,7 +35,7 @@ apps/api/
       pagination.py                 Pagination → PageParams(page, limit, offset)
                                     (auth goes here later: CurrentUser)
     infrastructure/
-      database.py                   engine, SessionFactory, Base, TimestampMixin
+      database.py                   engine, SessionFactory, naming convention, TimestampMixin
       models.py                     imports every module's models (for Alembic)
       server/app.py                 create_app(): CORS, error handlers, routers, lifespan
       server/index_router.py        mounts every module router with its prefix
@@ -117,7 +117,7 @@ async def create_habit(habit_service: HabitServiceDep, body: CreateHabitInput) -
 
 ## Repositories
 
-- The only layer that builds queries. SQLAlchemy 2 style: `select(...)`, `self.db.scalars(...)`, `self.db.scalar(...)`, `self.db.get(...)`.
+- The only layer that builds queries. SQLModel style: `select(...)` from `sqlmodel`, `await self.db.exec(...)`, `self.db.get(...)`; `col(Model.field)` for `.desc()` / `.in_()`; `model.sqlmodel_update(data)` for partial updates. Drop to `sqlalchemy` (`func`, `Text`) only for what SQLModel doesn't wrap.
 - Call `await self.db.flush()` (not `commit`) after writes so generated values exist. The request's session commits once at the end ([database-and-migrations.md](database-and-migrations.md#sessions-and-transactions)).
 
 ## New module checklist

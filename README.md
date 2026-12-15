@@ -5,7 +5,7 @@ Personal habit tracker mobile app.
 | App | Path | Stack |
 |---|---|---|
 | Mobile | [`apps/mobile`](apps/mobile) | Expo + Expo Router, NativeWind, TanStack Query |
-| API | [`apps/api`](apps/api) | FastAPI, SQLAlchemy, Alembic, Postgres (Neon) |
+| API | [`apps/api`](apps/api) | FastAPI, SQLModel, Alembic, Postgres (Neon) |
 
 **Start here:** [docs/getting-started.md](docs/getting-started.md).
 Conventions for contributors and AI agents: [AGENTS.md](AGENTS.md).

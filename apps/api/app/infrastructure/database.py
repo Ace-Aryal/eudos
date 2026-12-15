@@ -1,13 +1,15 @@
-"""Engine, session factory, declarative base and shared model mixins.
+"""Engine, session factory and shared model mixins (SQLModel on top of SQLAlchemy).
 
+Table models subclass `SQLModel` with `table=True`; every table shares `SQLModel.metadata`.
 The per-request session dependency lives in `app/dependencies/database.py`.
 """
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, MetaData, func
+from sqlalchemy import DateTime, func
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlmodel import Field, SQLModel
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.settings import settings
 
@@ -19,18 +21,21 @@ NAMING_CONVENTION = {
     "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
     "pk": "pk_%(table_name)s",
 }
+SQLModel.metadata.naming_convention = NAMING_CONVENTION
 
 
-class Base(DeclarativeBase):
-    metadata = MetaData(naming_convention=NAMING_CONVENTION)
+class TimestampMixin(SQLModel):
+    """Adds DB-managed created_at / updated_at. Put it before SQLModel-derived bases."""
 
-
-class TimestampMixin:
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+    created_at: datetime | None = Field(
+        default=None,
+        sa_type=DateTime(timezone=True),
+        sa_column_kwargs={"server_default": func.now(), "nullable": False},
     )
-    updated_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    updated_at: datetime | None = Field(
+        default=None,
+        sa_type=DateTime(timezone=True),
+        sa_column_kwargs={"server_default": func.now(), "onupdate": func.now(), "nullable": False},
     )
 
 
@@ -42,4 +47,4 @@ engine = create_async_engine(
     echo=settings.DB_ECHO,
 )
 
-SessionFactory = async_sessionmaker(engine, expire_on_commit=False)
+SessionFactory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)

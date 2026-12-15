@@ -1,10 +1,11 @@
 [project]
 name = "habit-tracker-api"
 version = "0.1.0"
-description = "Habit tracker backend (FastAPI + SQLAlchemy + Alembic + Postgres)"
+description = "Habit tracker backend (FastAPI + SQLModel + Alembic + Postgres)"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.168",
+    "sqlmodel>=0.0.50",
     "sqlalchemy[asyncio]>=2.1",
     "alembic>=1.20",
     "psycopg[binary]>=3.3",

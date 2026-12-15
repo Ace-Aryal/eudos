@@ -1,14 +1,14 @@
 import uuid
 
-from sqlalchemy import String, Text
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import Text
+from sqlmodel import Field
 
-from app.infrastructure.database import Base, TimestampMixin
+from app.infrastructure.database import TimestampMixin
 
 
-class Habit(TimestampMixin, Base):
+class Habit(TimestampMixin, table=True):
     __tablename__ = "habits"
 
-    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
-    name: Mapped[str] = mapped_column(String(120), nullable=False)
-    description: Mapped[str | None] = mapped_column(Text)
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    name: str = Field(max_length=120)
+    description: str | None = Field(default=None, sa_type=Text)

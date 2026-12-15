@@ -100,7 +100,7 @@ habit-tracker/
     getting-started.md      this file
     agents/                 per-topic conventions (backend, db, mobile, styling, config, style)
   apps/
-    api/                    FastAPI + SQLAlchemy + Alembic (Python, uv; own pyproject.toml + uv.lock)
+    api/                    FastAPI + SQLModel + Alembic (Python, uv; own pyproject.toml + uv.lock)
       app/modules/<module>/ routes.py · service.py · repository.py · schemas.py · models.py
       alembic/versions/
     mobile/                 Expo + Expo Router + NativeWind (pnpm; own package.json + pnpm-lock.yaml)

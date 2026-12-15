@@ -2,8 +2,9 @@ import uuid
 from collections.abc import Sequence
 from typing import Any
 
-from sqlalchemy import func, select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import func
+from sqlmodel import col, select
+from sqlmodel.ext.asyncio.session import AsyncSession
 
 from app.modules.habit.models import Habit
 
@@ -15,11 +16,11 @@ class HabitRepository:
         self.db = db
 
     async def list_page(self, *, offset: int, limit: int) -> tuple[Sequence[Habit], int]:
-        rows = await self.db.scalars(
-            select(Habit).order_by(Habit.created_at.desc()).offset(offset).limit(limit)
+        rows = await self.db.exec(
+            select(Habit).order_by(col(Habit.created_at).desc()).offset(offset).limit(limit)
         )
-        total = await self.db.scalar(select(func.count()).select_from(Habit))
-        return rows.all(), total or 0
+        total = (await self.db.exec(select(func.count()).select_from(Habit))).one()
+        return rows.all(), total
 
     async def get_by_id(self, habit_id: uuid.UUID) -> Habit | None:
         return await self.db.get(Habit, habit_id)
@@ -32,8 +33,7 @@ class HabitRepository:
         return habit
 
     async def update(self, habit: Habit, data: dict[str, Any]) -> Habit:
-        for key, value in data.items():
-            setattr(habit, key, value)
+        habit.sqlmodel_update(data)
         await self.db.flush()
         await self.db.refresh(habit)
         return habit
