@@ -1,7 +1,7 @@
 [project]
-name = "habit-tracker-api"
+name = "lifeos-api"
 version = "0.1.0"
-description = "Habit tracker backend (FastAPI + SQLModel + Alembic + Postgres)"
+description = "LifeOS backend (FastAPI + SQLModel + Alembic + Postgres)"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.168",

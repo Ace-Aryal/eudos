@@ -1,6 +1,6 @@
 # Agent guidelines
 
-Personal habit tracker. One git repo holding two **independent** apps. It is not a monorepo: no workspace, no root `package.json`, no shared packages. Each app has its own dependencies, lockfile and commands; run them from inside the app's folder.
+**LifeOS**: a personal "life operating system" mobile app. It is organised around life *systems* (goals, time, health, relationships, finance, with more possible later), and habits are the first feature. One git repo holding two **independent** apps. It is not a monorepo: no workspace, no root `package.json`, no shared packages. Each app has its own dependencies, lockfile and commands; run them from inside the app's folder.
 
 | App | Path | Stack |
 |---|---|---|

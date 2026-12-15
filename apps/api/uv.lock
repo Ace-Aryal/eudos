@@ -644,7 +644,7 @@ wheels = [
 ]
 
 [[package]]
-name = "habit-tracker-api"
+name = "lifeos-api"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

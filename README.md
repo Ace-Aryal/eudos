@@ -1,6 +1,6 @@
-# habit-tracker
+# LifeOS
 
-Personal habit tracker mobile app.
+A personal life operating system: one app for the systems that run your life (goals, time, health, relationships, finance and more), starting with habits.
 
 | App | Path | Stack |
 |---|---|---|
