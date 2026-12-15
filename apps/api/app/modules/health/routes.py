@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from sqlalchemy import text
 
-from app.infrastructure.database import DbSession
+from app.dependencies.database import DbSession
 from app.utils.response import ApiResponse, ok
 
 router = APIRouter()

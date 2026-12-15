@@ -13,11 +13,11 @@ class PageParams(BaseModel):
         return (self.page - 1) * self.limit
 
 
-def _page_params(
+def get_page_params(
     page: Annotated[int, Query(ge=1)] = 1,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> PageParams:
     return PageParams(page=page, limit=limit)
 
 
-Pagination = Annotated[PageParams, Depends(_page_params)]
+Pagination = Annotated[PageParams, Depends(get_page_params)]

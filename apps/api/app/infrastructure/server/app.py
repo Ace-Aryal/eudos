@@ -5,8 +5,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.infrastructure.database import engine
+from app.infrastructure.server.error_handlers import register_error_handlers
 from app.infrastructure.server.index_router import index_router
-from app.middlewares.error_handler import register_error_handlers
 from app.settings import settings
 
 

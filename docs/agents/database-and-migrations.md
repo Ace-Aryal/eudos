@@ -44,7 +44,7 @@ uv run alembic current                                        # what the DB is o
 
 ## Sessions and transactions
 
-- `DbSession` (from `app/infrastructure/database.py`) gives each request one `AsyncSession`. It **commits when the route returns** and rolls back if anything raises. So a request is a transaction by default.
-- Repositories `flush()`; they never `commit()`.
+- `DbSession` (from `app/dependencies/database.py`) gives each request one `AsyncSession`. It **commits when the route returns** and rolls back if anything raises. So a request is a transaction by default.
+- Repositories receive the session in their constructor and `flush()`; they never `commit()`.
 - Need a savepoint inside a request (try something, keep going if it fails)? Use `async with db.begin_nested():`.
 - Background scripts open their own session: `async with SessionFactory() as db, db.begin(): ...`.

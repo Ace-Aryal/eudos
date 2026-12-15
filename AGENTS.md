@@ -4,7 +4,7 @@ Personal habit tracker. One git repo holding two **independent** apps. It is not
 
 | App | Path | Stack |
 |---|---|---|
-| Mobile | `apps/mobile` | Expo (SDK 58) + Expo Router, NativeWind 4 (Tailwind 3), TanStack Query, axios, Zod, react-hook-form |
+| Mobile | `apps/mobile` | Expo (SDK 58) + Expo Router, NativeWind 4 (Tailwind 3) + React Native Reusables, gesture-handler + Reanimated, TanStack Query, axios, Zod, react-hook-form |
 | API | `apps/api` | FastAPI, SQLAlchemy 2 (async, psycopg 3), Alembic, Postgres on Neon, managed with `uv` |
 
 The apps only talk over HTTP (`/api/v1/...`). The API's response envelope and camelCase field names are the contract; change both sides together.
@@ -26,7 +26,7 @@ Conventions live in `docs/agents/`. Don't read them all up front: open a file on
 | [docs/agents/backend-layers.md](docs/agents/backend-layers.md) | Any API change: routes, services, repositories, models, schemas, a new module, transactions, errors |
 | [docs/agents/database-and-migrations.md](docs/agents/database-and-migrations.md) | SQLAlchemy models, Alembic migrations, Neon, the session lifecycle |
 | [docs/agents/mobile-layers.md](docs/agents/mobile-layers.md) | Any mobile change: screens, components, hooks, services, the API client, navigation |
-| [docs/agents/styling.md](docs/agents/styling.md) | NativeWind classes, design tokens, building UI components |
+| [docs/agents/styling.md](docs/agents/styling.md) | Design system: theme tokens, dark mode, React Native Reusables components, icons, gestures and animation |
 | [docs/agents/config-and-env.md](docs/agents/config-and-env.md) | Adding or reading an environment variable or setting, in either app |
 | [docs/agents/coding-practices.md](docs/agents/coding-practices.md) | House style: early returns, naming, formatting, typing, comments, logging |
 | [apps/mobile/AGENTS.md](apps/mobile/AGENTS.md) | Expo-specific rules: installing packages, native modules, EAS |
@@ -59,7 +59,7 @@ Don't add a root `package.json`, `pnpm-workspace.yaml`, or a monorepo tool (Turb
 
 ## Adding a feature end to end
 
-1. API: model → migration → schemas → repository → service → routes → mount in `index_router.py` → test.
+1. API: model → migration → schemas → `XRepository` → `XService` → `dependencies.py` → routes → mount in `index_router.py` → test.
 2. Mobile: endpoint constant → types + Zod validation → service → hook → component → route.
 
 `habit` is the reference module on both sides. Copy its layout.

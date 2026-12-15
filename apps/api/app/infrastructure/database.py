@@ -1,12 +1,12 @@
-"""Engine, session factory, declarative base, and the per-request session dependency."""
+"""Engine, session factory, declarative base and shared model mixins.
 
-from collections.abc import AsyncIterator
+The per-request session dependency lives in `app/dependencies/database.py`.
+"""
+
 from datetime import datetime
-from typing import Annotated
 
-from fastapi import Depends
 from sqlalchemy import DateTime, MetaData, func
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.settings import settings
@@ -43,17 +43,3 @@ engine = create_async_engine(
 )
 
 SessionFactory = async_sessionmaker(engine, expire_on_commit=False)
-
-
-async def get_db() -> AsyncIterator[AsyncSession]:
-    """One session per request. Commits when the handler succeeds, rolls back when it raises."""
-    async with SessionFactory() as session:
-        try:
-            yield session
-            await session.commit()
-        except Exception:
-            await session.rollback()
-            raise
-
-
-DbSession = Annotated[AsyncSession, Depends(get_db)]
